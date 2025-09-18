@@ -10,3 +10,5 @@ Suppose you have selected the Veg Option-->> Then you have chance to select 7 di
 After<Menu Selection> Review & Summary Page.. That will show you about your selected ratting>>>
 
 TechStack -->> HTML, CSS, TAILWINDCSS, JAVASCRIPT
+
+WebLink -->> https://nitdelhimessfeed.netlify.app/
