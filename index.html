@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feedback.com</title>
+    <style>
+        body{
+            background-image: linear-gradient(to right, rgb(142, 134, 229), #c39ef4) ;
+        }
+    </style>
+    <link href="https://unpkg.com/tailwindcss@^1.0/dist/tailwind.min.css" rel="stylesheet">
+</head>
+<body>
+    <header class="p-6 flex justify-center h-72 bg-gradient-to-r from-purple-700 to-blue-600 text-3xl text-white font-[Open_Sans] ">
+        <div class="">
+            <h1>Feedback.com</h1>
+        </div>
+    </header>
+
+
+            <div class="flex justify-center">
+                <button id="openFeedback" class="p-4 px-8 mt-8 bg-gradient-to-r from-purple-900 to-blue-500 text-white rounded-lg shadow-lg hover:from-purple-600 hover:to-blue-600 transition">Give Feedback</button>
+            </div>
+
+            <div id="feedbackModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40 hidden">
+                <div class="bg-white rounded-lg shadow-2xl w-full max-w-2xl p-8 relative">
+                    <button id="closeFeedback" class="absolute top-3 right-3 text-black bg-blake hover:text-blue-700 bg-white text-2xl">&times;</button>
+                <form id="feedbackForm" class="flex flex-col gap-6">
+                        <div class="stage" data-stage="1">
+                            <h2 class="text-xl font-bold mb-2 text-blue-600 ml-8">Personal Details</h2>
+                            <div class="grid grid-cols-2 gap-4">
+                            <input class="border rounded p-2" name="name" required  placeholder="Name Please" />
+                                <input name="roll" required class="border rounded p-2" placeholder="Rollno." />
+                                <input name="semester" required class="border rounded p-2" placeholder="Year" />
+                                <input name="department" required class="border rounded p-2" placeholder="Department" />
+                                <input name="hostel" required class="border rounded p-2" placeholder="Hostel Name" />
+                                <select name="foodPref" required class="border rounded p-2 col-span-2">
+                                    <option value="">Select Food Preference</option>
+                                    <option value="veg">Are You Vegetarian?</option>
+                                    <option value="nonveg">Are You Non-Vegetarian?</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="stage hidden" data-stage="2">
+                            <h2 class="text-xl font-bold mb-2 text-blue-600 ml-8">Current Menu Rating</h2>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-sm border">
+                                    <thead><tr class="bg-gray-100"><th class="p-2">Day</th><th class="p-2">Menu</th><th class="p-2">Your Rating</th></tr></thead>
+                                    <tbody id="menuTable"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="stage hidden" data-stage="3">
+                            <h2 class="text-xl font-bold mb-2 text-blue-600 ml-8">Vegetarian Menu Selection</h2>
+                            <div id="vegMeals"></div>
+                        </div>
+                        <div class="stage hidden" data-stage="4">
+                            <h2 class="text-xl font-bold mb-2 text-blue-600 ml-8">Non-Vegetarian Menu Selection</h2>
+                            <div id="nonvegMeals"></div>
+                        </div>
+                        <div class="stage hidden" data-stage="5">
+                            <h2 class="text-xl font-bold mb-2 text-blue-600 ml-8">Review & Summary</h2>
+                            <div id="reviewTable" class="overflow-x-auto"></div>
+                        </div>
+                        <div class="flex justify-between mt-4">
+                            <button type="button" id="prevBtn" class="bg-gray-200 text-gray-700 px-4 py-2 rounded hover:bg-gray-300" disabled>Back</button>
+                            <button type="button" id="nextBtn" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-purple-600">Next</button>
+                            <button type="submit" id="submitBtn" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600 hidden">Submit</button>
+                        </div>
+                    </form>
+                    <div id="feedbackThanks" class="hidden text-center text-green-600 font-semibold mt-6">Thank you for your feedback!</div>
+                </div>
+            </div>
+
+<script>
+const weeklyMenu = [
+                    { day: 'Monday', menu: 'AlloPratha, Rajma, Kofta, Rice, Samosa' },
+                    { day: 'Tuesday', menu: 'Pav Bhaji, Kadhi Pakoda, Aloo Jeera, Maggi, Sev Tamatar' },
+                    { day: 'Wednesday', menu: 'Aloo Puri, Seasonal Veg, Sandwich, Chhole, Sabji ' },
+                    { day: 'Thursday', menu: 'Methi Pratha, Kaale Chane, Sabji, Biryani, Arhar Dal' },
+                    { day: 'Friday', menu: 'Idli Sambhar, Chhole, Red Sauce Pasta, Mix-Veg, Daal Tadka' },
+                    { day: 'Saturday', menu: 'Medu Vada, Sabji, Mix Daal, Fruit Chaat, Manchurian' },
+                    { day: 'Sunday', menu: 'Chhole Bhature, Fried Rice, Sambhar, Kadhai Paneer, Egg Curry' },
+                ];
+                const vegOptions = [
+                    'Paneer Butter Masala','Aloo Gobi','Dal Makhani','Rajma','Chole','Mix Veg','Bhindi Masala','Kofta','Beans Poriyal','Veg Pulao','Kheer','Halwa','Raita','Curd','Salad','Fruit','Sweet','Roti','Rice','Dal'
+                ];
+                const nonvegOptions = [
+                    'Chicken Curry','Egg Curry','Fish Fry','Mutton Masala','Chicken Biryani','Egg Bhurji','Fish Curry','Mutton Rogan','Chicken 65','Egg Roll','Fish Tikka','Mutton Kebab','Chicken Lollipop','Egg Curry Masala','Fish Pakora','Mutton Do Pyaza','Chicken Soup','Egg Salad','Fish Cutlet','Mutton Stew'
+                ];
+                const mealTypes = ['Breakfast','Lunch','Snacks','Dinner'];
+
+                const openBtn = document.getElementById('openFeedback');
+                const modal = document.getElementById('feedbackModal');
+                const closeBtn = document.getElementById('closeFeedback');
+                openBtn.onclick = () => { modal.classList.remove('hidden'); };
+                closeBtn.onclick = () => { modal.classList.add('hidden'); resetForm(); };
+                window.onclick = (e) => { if(e.target === modal) { modal.classList.add('hidden'); resetForm(); } };
+
+                const stages = Array.from(document.querySelectorAll('.stage'));
+                let currentStage = 0;
+                const prevBtn = document.getElementById('prevBtn');
+                const nextBtn = document.getElementById('nextBtn');
+                const submitBtn = document.getElementById('submitBtn');
+                const form = document.getElementById('feedbackForm');
+                const thanks = document.getElementById('feedbackThanks');
+
+                let formData = {
+                    personal: {},
+                    menuRatings: Array(6).fill(0),
+                    veg: {},
+                    nonveg: {},
+                };
+
+                function renderMenuTable() {
+                    const tbody = document.getElementById('menuTable');
+                    tbody.innerHTML = '';
+                    weeklyMenu.forEach((row,i) => {
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `<td class="p-2">${row.day}</td><td class="p-2">${row.menu}</td><td class="p-2 flex gap-1">${[1,2,3,4,5].map(star=>`<label><input type='radio' name='menuRating${i}' value='${star}' ${formData.menuRatings[i]===star?'checked':''}/> <span class='text-yellow-500'>⭐</span></label>`).join('')}</td>`;
+                        tbody.appendChild(tr);
+                    });
+                }
+
+                function renderMealOptions(containerId, options, stateKey) {
+                    const container = document.getElementById(containerId);
+                    container.innerHTML = '';
+                    mealTypes.forEach(meal => {
+                        const sel = formData[stateKey][meal] || [];
+                        const missing = 7 - sel.length;
+                        const mealDiv = document.createElement('div');
+                        mealDiv.className = 'mb-4';
+                        mealDiv.innerHTML = `<div class="font-semibold mb-1">${meal} <span class="text-xs text-gray-500">(Select 7)</span> <span class="text-red-500 ml-2">${missing>0?`Missing: ${missing}`:''}</span></div>`;
+                        mealDiv.innerHTML += `<div class="flex flex-wrap gap-2">${options.map(opt=>`<label class="border rounded px-2 py-1 cursor-pointer ${sel.includes(opt)?'bg-blue-100 border-blue-400':'hover:bg-gray-100'}"><input type="checkbox" class="hidden" data-meal="${meal}" data-opt="${opt}" ${sel.includes(opt)?'checked':''}/> ${opt}</label>`).join('')}</div>`;
+                        container.appendChild(mealDiv);
+                    });
+                }
+
+                function renderReviewTable() {
+                    const div = document.getElementById('reviewTable');
+                    const {personal, menuRatings, veg, nonveg} = formData;
+                    let html = `<table class="w-full text-sm border mb-4"><tbody>`;
+                    html += `<tr><td class="font-semibold">Name</td><td>${personal.name||''}</td></tr>`;
+                    html += `<tr><td class="font-semibold">Roll No</td><td>${personal.roll||''}</td></tr>`;
+                    html += `<tr><td class="font-semibold">Semester</td><td>${personal.semester||''}</td></tr>`;
+                    html += `<tr><td class="font-semibold">Department</td><td>${personal.department||''}</td></tr>`;
+                    html += `<tr><td class="font-semibold">Hostel</td><td>${personal.hostel||''}</td></tr>`;
+                    html += `<tr><td class="font-semibold">Food Preference</td><td>${personal.foodPref||''}</td></tr>`;
+                    html += `</tbody></table>`;
+                    html += `<div class="font-semibold mb-1">Menu Ratings</div><ul class="mb-2">`;
+                    weeklyMenu.forEach((row,i)=>{
+                        html += `<li>${row.day}: <span class="text-yellow-500">${'★'.repeat(menuRatings[i]||0)}</span></li>`;
+                    });
+                    html += `</ul>`;
+                    html += `<div class="font-semibold mb-1">Vegetarian Menu Selections</div>`;
+                    mealTypes.forEach(meal=>{
+                        html += `<div>${meal}: <span class="text-blue-700">${(veg[meal]||[]).join(', ')}</span></div>`;
+                    });
+                    if(personal.foodPref==='nonveg'){
+                        html += `<div class="font-semibold mb-1 mt-2">Non-Vegetarian Menu Selections</div>`;
+                        mealTypes.forEach(meal=>{
+                            html += `<div>${meal}: <span class="text-red-700">${(nonveg[meal]||[]).join(', ')}</span></div>`;
+                        });
+                    }
+                    div.innerHTML = html;
+                }
+                function showStage(idx) {
+                    stages.forEach((s,i)=>s.classList.toggle('hidden',i!==idx));
+                    prevBtn.disabled = idx === 0;
+                    nextBtn.classList.toggle('hidden', idx === stages.length-1);
+                    submitBtn.classList.toggle('hidden', idx !== stages.length-1);
+                    if(idx===1) renderMenuTable();
+                    if(idx===2) renderMealOptions('vegMeals', vegOptions, 'veg');
+                    if(idx===3) renderMealOptions('nonvegMeals', nonvegOptions, 'nonveg');
+                    if(idx===4) renderReviewTable();
+                    stages[3].style.display = (formData.personal.foodPref==='nonveg') ? '' : 'none';
+                }
+                showStage(currentStage);
+
+                nextBtn.onclick = () => {
+                    if(currentStage===0) {
+                        const fd = new FormData(form);
+                        formData.personal = {
+                            name: fd.get('name'),
+                            roll: fd.get('roll'),
+                            semester: fd.get('semester'),
+                            department: fd.get('department'),
+                            hostel: fd.get('hostel'),
+                            foodPref: fd.get('foodPref'),
+                        };
+                        if(Object.values(formData.personal).some(v=>!v)){
+                            alert('Please fill all personal details.');
+                            return;
+                        }
+                    }
+                    if(currentStage===1) {
+                        for(let i=0;i<6;i++){
+                            const val = form.querySelector(`input[name='menuRating${i}']:checked`);
+                            if(!val){ alert('Please rate all days.'); return; }
+                            formData.menuRatings[i] = Number(val.value);
+                        }
+                    }
+                    if(currentStage===2) {
+                        for(const meal of mealTypes){
+                            const sel = formData.veg[meal]||[];
+                            if(sel.length!==7){
+                                alert(`Select exactly 7 vegetarian items for ${meal}.`);
+                                return;
+                            }
+                        }
+                    }
+                    if(currentStage===3 && formData.personal.foodPref==='nonveg') {
+                        for(const meal of mealTypes){
+                            const sel = formData.nonveg[meal]||[];
+                            if(sel.length!==7){
+                                alert(`Select exactly 7 non-veg items for ${meal}.`);
+                                return;
+                            }
+                        }
+                    }
+                    if(currentStage===2 && formData.personal.foodPref!=='nonveg') currentStage+=2;
+                    else currentStage++;
+                    showStage(currentStage);
+                };
+                prevBtn.onclick = () => {
+                    if(currentStage===4 && formData.personal.foodPref!=='nonveg') currentStage-=2;
+                    else currentStage--;
+                    showStage(currentStage);
+                };
+
+                function handleMealCheckbox(e, stateKey) {
+                    if(e.target.tagName!=='INPUT'||e.target.type!=='checkbox') return;
+                    const meal = e.target.getAttribute('data-meal');
+                    const opt = e.target.getAttribute('data-opt');
+                    let sel = formData[stateKey][meal]||[];
+                    if(e.target.checked){
+                        if(sel.length<7){
+                            sel.push(opt);
+                        } else {
+                            e.target.checked = false;
+                            alert('You can select only 7 items per meal.');
+                        }
+                    } else {
+                        sel = sel.filter(x=>x!==opt);
+                    }
+                    formData[stateKey][meal] = sel;
+                    renderMealOptions(stateKey==='veg'?'vegMeals':'nonvegMeals', stateKey==='veg'?vegOptions:nonvegOptions, stateKey);
+                }
+                document.getElementById('vegMeals').addEventListener('change',e=>handleMealCheckbox(e,'veg'));
+                document.getElementById('nonvegMeals').addEventListener('change',e=>handleMealCheckbox(e,'nonveg'));
+
+                form.onsubmit = (e) => {
+                    e.preventDefault();
+                    form.classList.add('hidden');
+                    thanks.classList.remove('hidden');
+                    setTimeout(()=>{
+                        modal.classList.add('hidden');
+                        resetForm();
+                    }, 1800);
+                };
+
+                function resetForm() {
+                    form.reset();
+                    form.classList.remove('hidden');
+                    thanks.classList.add('hidden');
+                    currentStage = 0;
+                    formData = { personal:{}, menuRatings:Array(6).fill(0), veg:{}, nonveg:{} };
+                    showStage(currentStage);
+                }
+            </script>
+
+</body>
+</html>
